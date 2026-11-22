@@ -1,0 +1,625 @@
+{% extends "base.html" %}
+
+{% block title %}
+Inicio | Sistema de Cuentas Corrientes
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ==========================================
+     TARJETAS DE ESTADÍSTICAS
+========================================== -->
+
+<section class="row g-3 mb-4">
+
+    <!-- CUENTAS REGISTRADAS -->
+    <div class="col-12 col-md-4">
+
+        <div class="stat-card stat-blue">
+
+            <div class="stat-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+            <div class="stat-info">
+                <h6>Cuentas registradas</h6>
+                <h2 id="totalCuentas">0</h2>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOTAL ABONOS -->
+    <div class="col-12 col-md-4">
+
+        <div class="stat-card stat-green">
+
+            <div class="stat-icon">
+                <i class="bi bi-arrow-up-circle-fill"></i>
+            </div>
+
+            <div class="stat-info">
+                <h6>Abonos (total)</h6>
+                <h2 id="totalAbonos">$ 0</h2>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOTAL CARGOS -->
+    <div class="col-12 col-md-4">
+
+        <div class="stat-card stat-red">
+
+            <div class="stat-icon">
+                <i class="bi bi-arrow-down-circle-fill"></i>
+            </div>
+
+            <div class="stat-info">
+                <h6>Cargos (total)</h6>
+                <h2 id="totalCargos">$ 0</h2>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     CUENTAS Y REGISTRO DE MOVIMIENTOS
+========================================== -->
+
+<section class="row g-3 mb-4">
+
+    <!-- LISTADO DE CUENTAS -->
+    <div class="col-12 col-xl-6" id="cuentas">
+
+        <div class="card h-100">
+
+            <div class="card-header">
+                <i class="bi bi-list-ul"></i>
+                Cuentas Corrientes
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead>
+                            <tr>
+                                <th>N.º Cuenta</th>
+                                <th>Titular</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaCuentas">
+
+                            <tr>
+                                <td colspan="3">
+
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>No hay cuentas registradas.</p>
+                                    </div>
+
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- BOTONES -->
+                <div class="d-flex flex-wrap gap-3 mt-4">
+
+                    <button
+                        type="button"
+                        class="btn btn-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalCrearCuenta"
+                    >
+                        <i class="bi bi-plus-lg"></i>
+                        Crear cuenta
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="btnEditarCuenta"
+                        disabled
+                    >
+                        <i class="bi bi-pencil-square"></i>
+                        Editar
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-danger"
+                        id="btnEliminarCuenta"
+                        disabled
+                    >
+                        <i class="bi bi-trash"></i>
+                        Eliminar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REGISTRAR MOVIMIENTO -->
+    <div class="col-12 col-xl-6" id="movimientos">
+
+        <div class="card h-100">
+
+            <div class="card-header">
+                <i class="bi bi-arrow-left-right"></i>
+                Registrar Movimiento
+            </div>
+
+            <div class="card-body">
+
+                <form id="formMovimiento">
+
+                    <!-- SELECCIONAR CUENTA -->
+                    <div class="mb-3">
+
+                        <label
+                            for="movNumeroCuenta"
+                            class="form-label"
+                        >
+                            Número de cuenta
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="movNumeroCuenta"
+                            name="numero"
+                            required
+                        >
+
+                            <option value="">
+                                Seleccione una cuenta
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- TIPO DE MOVIMIENTO -->
+                    <div class="mb-3">
+
+                        <label class="form-label d-block">
+                            Tipo de movimiento
+                        </label>
+
+                        <div class="d-flex flex-wrap gap-4">
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="radio"
+                                    name="tipo"
+                                    id="tipoAbono"
+                                    value="abono"
+                                    checked
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="tipoAbono"
+                                >
+                                    Abono (Depósito)
+                                </label>
+
+                            </div>
+
+
+                            <div class="form-check">
+
+                                <input
+                                    class="form-check-input"
+                                    type="radio"
+                                    name="tipo"
+                                    id="tipoCargo"
+                                    value="cargo"
+                                >
+
+                                <label
+                                    class="form-check-label"
+                                    for="tipoCargo"
+                                >
+                                    Cargo (Giro)
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- MONTO -->
+                    <div class="mb-3">
+
+                        <label
+                            for="movMonto"
+                            class="form-label"
+                        >
+                            Monto
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                $
+                            </span>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="movMonto"
+                                name="monto"
+                                placeholder="Ingrese el monto"
+                                min="1"
+                                step="1"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- DESCRIPCIÓN -->
+                    <div class="mb-4">
+
+                        <label
+                            for="movDescripcion"
+                            class="form-label"
+                        >
+                            Descripción
+                        </label>
+
+                        <textarea
+                            class="form-control"
+                            id="movDescripcion"
+                            name="descripcion"
+                            rows="3"
+                            placeholder="Ejemplo: Depósito de sueldo"
+                        ></textarea>
+
+                        <div class="form-text">
+                            Descripción opcional del movimiento.
+                        </div>
+
+                    </div>
+
+
+                    <!-- GUARDAR MOVIMIENTO -->
+                    <div class="d-grid">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                            id="btnRegistrarMovimiento"
+                        >
+                            <i class="bi bi-floppy"></i>
+                            Registrar movimiento
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+    HISTORIAL Y REPORTES
+========================================== -->
+
+<section class="row g-3 mb-4">
+
+    <!-- ÚLTIMOS MOVIMIENTOS -->
+    <div class="col-12 col-xl-7">
+
+        <div class="card h-100">
+
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i>
+                Últimos Movimientos
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead>
+
+                            <tr>
+                                <th>ID</th>
+                                <th>N.º Cuenta</th>
+                                <th>Tipo</th>
+                                <th>Monto</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="tablaMovimientos">
+
+                            <tr>
+
+                                <td colspan="4">
+
+                                    <div class="empty-state">
+                                        <i class="bi bi-clock-history"></i>
+                                        <p>No existen movimientos registrados.</p>
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORTES -->
+    <div class="col-12 col-xl-5" id="reportes">
+
+        <div class="card h-100">
+
+            <div class="card-header">
+                <i class="bi bi-bar-chart-line"></i>
+                Reportes
+            </div>
+
+            <div class="card-body">
+
+                <p class="text-secondary mb-4">
+                    Exporta la información de las cuentas y
+                    movimientos a archivos CSV.
+                </p>
+
+                <div class="report-buttons">
+
+                    <button
+                        type="button"
+                        class="btn"
+                        id="btnExportarCuentas"
+                    >
+                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                        Exportar cuentas (CSV)
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn"
+                        id="btnExportarMovimientos"
+                    >
+                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                        Exportar movimientos (CSV)
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<div
+    class="modal fade"
+    id="modalCrearCuenta"
+    tabindex="-1"
+    aria-labelledby="tituloModalCuenta"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <!-- ENCABEZADO -->
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="tituloModalCuenta"
+                >
+                    <i class="bi bi-person-plus"></i>
+                    Crear cuenta corriente
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"
+                ></button>
+
+            </div>
+
+
+            <!-- FORMULARIO -->
+            <form id="formCrearCuenta">
+
+                <div class="modal-body">
+
+                    <!-- NÚMERO -->
+                    <div class="mb-3">
+
+                        <label
+                            for="cuentaNumero"
+                            class="form-label"
+                        >
+                            Número de cuenta
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="cuentaNumero"
+                            name="numero"
+                            min="1"
+                            step="1"
+                            placeholder="Ejemplo: 1001"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- RUT -->
+                    <div class="mb-3">
+
+                        <label
+                            for="cuentaRut"
+                            class="form-label"
+                        >
+                            RUT del titular
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="cuentaRut"
+                            name="rut"
+                            maxlength="12"
+                            placeholder="Ejemplo: 12345678-9"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- NOMBRE -->
+                    <div class="mb-3">
+
+                        <label
+                            for="cuentaTitular"
+                            class="form-label"
+                        >
+                            Nombre del titular
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="cuentaTitular"
+                            name="titular"
+                            maxlength="105"
+                            placeholder="Nombre completo"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- SALDO INICIAL -->
+                    <div class="mb-3">
+
+                        <label
+                            for="cuentaSaldo"
+                            class="form-label"
+                        >
+                            Saldo inicial
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                $
+                            </span>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="cuentaSaldo"
+                                name="saldo"
+                                min="0"
+                                step="1"
+                                value="0"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BOTONES -->
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-success"
+                        id="btnGuardarCuenta"
+                    >
+                        <i class="bi bi-floppy"></i>
+                        Guardar cuenta
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
