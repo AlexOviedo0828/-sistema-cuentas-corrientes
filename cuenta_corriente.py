@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import date
 
 from database import conectar_bd
 
@@ -37,6 +38,10 @@ class Cuenta_Corriente:
         # Registrar automáticamente la cuenta
         self.registrar_cuenta()
 
+    # ========================================================
+    # REGISTRAR CUENTA CORRIENTE
+    # ========================================================
+
     def registrar_cuenta(self):
         """Guarda la cuenta corriente en la base de datos."""
 
@@ -64,6 +69,10 @@ class Cuenta_Corriente:
             raise ValueError(
                 "El número de cuenta ya está registrado."
             ) from error
+
+    # ========================================================
+    # BUSCAR CUENTA CORRIENTE
+    # ========================================================
 
     @classmethod
     def buscar_cuenta(cls, numero_cuenta):
@@ -96,14 +105,22 @@ class Cuenta_Corriente:
 
         return objeto
 
+    # ========================================================
+    # REQ02 - REGISTRAR ABONO CON FECHA AUTOMÁTICA
+    # ========================================================
+
     def abonar(self, monto):
-        """Registra un abono y aumenta el saldo de la cuenta."""
+        """Registra un abono con la fecha actual."""
 
         if monto <= 0:
             raise ValueError("El monto del abono debe ser positivo.")
 
+        # Obtener la fecha actual del sistema
+        fecha_actual = date.today().isoformat()
+
         with conectar_bd() as conexion:
 
+            # Actualizar el saldo
             conexion.execute(
                 """
                 UPDATE CtaCte
@@ -113,18 +130,26 @@ class Cuenta_Corriente:
                 (monto, self.numero_cuenta)
             )
 
+            # Registrar movimiento con fecha
             conexion.execute(
                 """
                 INSERT INTO Movimientos (
                     CtaCte_numeroCtaCte,
                     tipoMovimiento,
-                    monto
+                    monto,
+                    Fecha
                 )
-                VALUES (?, ?, ?)
+                VALUES (?, ?, ?, ?)
                 """,
-                (self.numero_cuenta, 0, monto)
+                (
+                    self.numero_cuenta,
+                    0,
+                    monto,
+                    fecha_actual
+                )
             )
 
+            # Recuperar saldo actualizado
             self.saldo = conexion.execute(
                 """
                 SELECT saldoCta
@@ -136,13 +161,23 @@ class Cuenta_Corriente:
 
         return self.saldo
 
+    # ========================================================
+    # REQ02 - REGISTRAR CARGO CON FECHA AUTOMÁTICA
+    # ========================================================
+
     def cargar(self, monto):
-        """Registra un cargo y descuenta dinero de la cuenta."""
+        """Registra un cargo con la fecha actual."""
 
         if monto <= 0:
             raise ValueError("El monto del cargo debe ser positivo.")
 
+        # Obtener la fecha actual del sistema
+        fecha_actual = date.today().isoformat()
+
         with conectar_bd() as conexion:
+
+            # Iniciar una transacción de escritura
+            conexion.execute("BEGIN IMMEDIATE")
 
             # Consultar el saldo actual
             saldo_actual = conexion.execute(
@@ -157,11 +192,13 @@ class Cuenta_Corriente:
             if saldo_actual is None:
                 raise ValueError("La cuenta corriente no existe.")
 
+            # Validar saldo disponible
             if monto > saldo_actual[0]:
                 raise ValueError(
                     "Saldo insuficiente para realizar el cargo."
                 )
 
+            # Descontar el monto
             conexion.execute(
                 """
                 UPDATE CtaCte
@@ -171,21 +208,32 @@ class Cuenta_Corriente:
                 (monto, self.numero_cuenta)
             )
 
+            # Registrar movimiento con fecha
             conexion.execute(
                 """
                 INSERT INTO Movimientos (
                     CtaCte_numeroCtaCte,
                     tipoMovimiento,
-                    monto
+                    monto,
+                    Fecha
                 )
-                VALUES (?, ?, ?)
+                VALUES (?, ?, ?, ?)
                 """,
-                (self.numero_cuenta, 1, monto)
+                (
+                    self.numero_cuenta,
+                    1,
+                    monto,
+                    fecha_actual
+                )
             )
 
             self.saldo = saldo_actual[0] - monto
 
         return self.saldo
+
+    # ========================================================
+    # CONSULTAR SALDO
+    # ========================================================
 
     def consultar_saldo(self):
         """Consulta el saldo actualizado desde SQLite."""

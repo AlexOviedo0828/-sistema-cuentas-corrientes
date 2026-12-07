@@ -1,4 +1,21 @@
+// ==========================================
+// INICIALIZACIÓN DEL SISTEMA
+// ==========================================
+
 document.addEventListener("DOMContentLoaded", () => {
+
+    // ==========================================
+    // VARIABLES GENERALES
+    // ==========================================
+
+    let cuentasRegistradas = [];
+    let movimientosRegistrados = [];
+    let cuentaSeleccionada = null;
+
+
+    // ==========================================
+    // ELEMENTOS DEL DOM
+    // ==========================================
 
     const tablaCuentas = document.getElementById("tablaCuentas");
     const tablaMovimientos = document.getElementById("tablaMovimientos");
@@ -10,19 +27,60 @@ document.addEventListener("DOMContentLoaded", () => {
     const formCrearCuenta = document.getElementById("formCrearCuenta");
     const formMovimiento = document.getElementById("formMovimiento");
 
-    const selectCuentas = document.getElementById("movNumeroCuenta");
+    const movNumeroCuenta = document.getElementById("movNumeroCuenta");
 
     const btnEditarCuenta = document.getElementById("btnEditarCuenta");
     const btnEliminarCuenta = document.getElementById("btnEliminarCuenta");
 
-    const btnExportarCuentas = document.getElementById("btnExportarCuentas");
-    const btnExportarMovimientos = document.getElementById("btnExportarMovimientos");
 
-    const btnMenu = document.getElementById("btnMenu");
-    const sidebar = document.getElementById("sidebar");
+    // ==========================================
+    // BOTONES DE EXPORTACIÓN
+    // ==========================================
 
-    let cuentaSeleccionada = null;
-    let cuentasRegistradas = [];
+    const btnExportarCuentas = document.getElementById(
+        "btnExportarCuentas"
+    );
+
+    const btnExportarMovimientos = document.getElementById(
+        "btnExportarMovimientos"
+    );
+
+    const btnExportarCuentasExcel = document.getElementById(
+        "btnExportarCuentasExcel"
+    );
+
+    const btnExportarMovimientosExcel = document.getElementById(
+        "btnExportarMovimientosExcel"
+    );
+
+    const btnExportarCuentasBinario = document.getElementById(
+        "btnExportarCuentasBinario"
+    );
+
+
+    // ==========================================
+    // REQ03 - ELEMENTOS DEL REPORTE FILTRADO
+    // ==========================================
+
+    const formReporteMovimientos = document.getElementById(
+        "formReporteMovimientos"
+    );
+
+    const reporteNumeroCuenta = document.getElementById(
+        "reporteNumeroCuenta"
+    );
+
+    const reporteFechaDesde = document.getElementById(
+        "reporteFechaDesde"
+    );
+
+    const reporteFechaHasta = document.getElementById(
+        "reporteFechaHasta"
+    );
+
+    const btnExportarMovimientosFiltrados = document.getElementById(
+        "btnExportarMovimientosFiltrados"
+    );
 
 
     // ==========================================
@@ -35,41 +93,55 @@ document.addEventListener("DOMContentLoaded", () => {
             style: "currency",
             currency: "CLP",
             maximumFractionDigits: 0
-        }).format(valor);
+        }).format(Number(valor) || 0);
 
     }
 
 
+    // ==========================================
+    // FORMATO DE FECHAS
+    // ==========================================
 
-    // COMUNICACIÓN CON FLASK
+    function formatoFecha(fecha) {
 
-    async function solicitarAPI(url, opciones = {}) {
+        if (!fecha) {
 
-        const respuesta = await fetch(url, opciones);
-
-        let datos;
-
-        try {
-
-            datos = await respuesta.json();
-
-        } catch {
-
-            throw new Error(
-                "No se pudo interpretar la respuesta del servidor."
-            );
+            return "Sin fecha";
 
         }
 
-        if (!respuesta.ok) {
+        const partes = String(fecha).split("-");
 
-            throw new Error(
-                datos.error || "Ocurrió un error en el servidor."
-            );
+        if (partes.length !== 3) {
+
+            return fecha;
 
         }
 
-        return datos;
+        const [anio, mes, dia] = partes;
+
+        return `${dia}/${mes}/${anio}`;
+
+    }
+
+
+    // ==========================================
+    // OBTENER FECHA LOCAL
+    // ==========================================
+
+    function obtenerFechaLocal(fecha = new Date()) {
+
+        const anio = fecha.getFullYear();
+
+        const mes = String(
+            fecha.getMonth() + 1
+        ).padStart(2, "0");
+
+        const dia = String(
+            fecha.getDate()
+        ).padStart(2, "0");
+
+        return `${anio}-${mes}-${dia}`;
 
     }
 
@@ -81,12 +153,10 @@ document.addEventListener("DOMContentLoaded", () => {
     function mostrarError(mensaje) {
 
         return Swal.fire({
-
             icon: "error",
             title: "Error",
             text: mensaje,
-            confirmButtonColor: "#1260c4"
-
+            confirmButtonColor: "#dc3545"
         });
 
     }
@@ -95,552 +165,996 @@ document.addEventListener("DOMContentLoaded", () => {
     function mostrarExito(mensaje) {
 
         return Swal.fire({
-
             icon: "success",
             title: "Operación exitosa",
             text: mensaje,
-            confirmButtonColor: "#1260c4"
-
+            confirmButtonColor: "#198754",
+            timer: 1800,
+            showConfirmButton: false
         });
 
     }
 
 
+    function mostrarAdvertencia(mensaje) {
 
-    // CONSULTAR CUENTAS
+        return Swal.fire({
+            icon: "warning",
+            title: "Atención",
+            text: mensaje,
+            confirmButtonColor: "#0d6efd"
+        });
 
+    }
+
+
+    // ==========================================
+    // COMUNICACIÓN CON LA API DE FLASK
+    // ==========================================
+
+    async function solicitarAPI(url, opciones = {}) {
+
+        const respuesta = await fetch(url, opciones);
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+                datos.error || "No se pudo completar la operación."
+            );
+
+        }
+
+        return datos;
+
+    }
+
+
+    // ==========================================
+    // CREAR CELDAS DE TABLA
+    // ==========================================
+
+    function crearCelda(valor) {
+
+        const celda = document.createElement("td");
+
+        // textContent evita interpretar los datos como HTML.
+
+        celda.textContent = valor ?? "";
+
+        return celda;
+
+    }
+
+
+    // ==========================================
+    // MOSTRAR TABLAS VACÍAS
+    // ==========================================
+
+    function mostrarTablaVacia(tabla, columnas, mensaje) {
+
+        if (!tabla) return;
+
+        tabla.replaceChildren();
+
+        const fila = document.createElement("tr");
+
+        const celda = document.createElement("td");
+
+        celda.colSpan = columnas;
+
+        celda.className = "text-center text-secondary py-4";
+
+        celda.textContent = mensaje;
+
+        fila.appendChild(celda);
+
+        tabla.appendChild(fila);
+
+    }
+
+
+    // ==========================================
+    // CARGAR CUENTAS CORRIENTES
+    // ==========================================
 
     async function cargarCuentas() {
 
-        try {
+        cuentasRegistradas = await solicitarAPI("/api/cuentas");
 
-            const cuentas = await solicitarAPI("/api/cuentas");
+        renderizarCuentas();
 
-            cuentasRegistradas = cuentas;
+        cargarSelectoresCuentas();
 
-            tablaCuentas.innerHTML = "";
-            selectCuentas.innerHTML = "";
-
-            const opcionInicial = document.createElement("option");
-
-            opcionInicial.value = "";
-            opcionInicial.textContent = "Seleccione una cuenta";
-
-            selectCuentas.appendChild(opcionInicial);
-
-            totalCuentas.textContent = cuentas.length;
-
-            // Verificar si la cuenta seleccionada existe
-            const cuentaExiste = cuentas.some(
-                cuenta => cuenta.numero === cuentaSeleccionada
-            );
-
-            if (!cuentaExiste) {
-                cuentaSeleccionada = null;
-            }
-
-            // SIN CUENTAS REGISTRADAS
-            if (cuentas.length === 0) {
-
-                tablaCuentas.innerHTML = `
-                    <tr>
-                        <td colspan="3">
-                            <div class="empty-state">
-                                <i class="bi bi-inbox"></i>
-                                <p>No hay cuentas registradas.</p>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-
-                actualizarBotones();
-
-                return;
-
-            }
-
-            // MOSTRAR CUENTAS
-            cuentas.forEach(cuenta => {
-
-                const fila = document.createElement("tr");
-
-                // Mantener selección visual
-                if (cuenta.numero === cuentaSeleccionada) {
-
-                    fila.classList.add("table-active");
-
-                }
-
-                const columnaNumero = document.createElement("td");
-                columnaNumero.textContent = cuenta.numero;
-
-                const columnaTitular = document.createElement("td");
-                columnaTitular.textContent = cuenta.titular;
-
-                const columnaSaldo = document.createElement("td");
-                columnaSaldo.textContent = formatoMoneda(cuenta.saldo);
-
-                fila.appendChild(columnaNumero);
-                fila.appendChild(columnaTitular);
-                fila.appendChild(columnaSaldo);
-
-                fila.style.cursor = "pointer";
-
-                // SELECCIONAR CUENTA
-                fila.addEventListener("click", () => {
-
-                    cuentaSeleccionada = cuenta.numero;
-
-                    document.querySelectorAll(
-                        "#tablaCuentas tr"
-                    ).forEach(elemento => {
-
-                        elemento.classList.remove("table-active");
-
-                    });
-
-                    fila.classList.add("table-active");
-
-                    actualizarBotones();
-
-                });
-
-                tablaCuentas.appendChild(fila);
-
-                // AGREGAR CUENTA AL SELECTOR
-                const opcion = document.createElement("option");
-
-                opcion.value = cuenta.numero;
-
-                opcion.textContent =
-                    `${cuenta.numero} - ${cuenta.titular}`;
-
-                selectCuentas.appendChild(opcion);
-
-            });
-
-            actualizarBotones();
-
-        } catch (error) {
-
-            mostrarError(error.message);
-
-        }
+        actualizarEstadisticas();
 
     }
 
 
+    // ==========================================
+    // MOSTRAR CUENTAS EN LA TABLA
+    // ==========================================
 
-    // HABILITAR BOTONES EDITAR Y ELIMINAR
+    function renderizarCuentas() {
 
+        if (!tablaCuentas) return;
 
-    function actualizarBotones() {
+        tablaCuentas.replaceChildren();
 
-        const seleccionValida = cuentasRegistradas.some(
-            cuenta => cuenta.numero === cuentaSeleccionada
-        );
+        cuentaSeleccionada = null;
 
-        btnEditarCuenta.disabled = !seleccionValida;
-        btnEliminarCuenta.disabled = !seleccionValida;
+        actualizarBotonesCuenta();
 
-    }
+        if (cuentasRegistradas.length === 0) {
 
-
-
-    // CREAR CUENTA CORRIENTE
-
-
-    formCrearCuenta.addEventListener("submit", async (evento) => {
-
-        evento.preventDefault();
-
-        const numero = document.getElementById("cuentaNumero").value;
-
-        const rut = document.getElementById("cuentaRut").value.trim();
-
-        const titular = document.getElementById("cuentaTitular").value.trim();
-
-        const saldo = Number(
-            document.getElementById("cuentaSaldo").value
-        );
-
-        // VALIDACIONES
-        if (!/^[1-9]\d*$/.test(numero)) {
-
-            mostrarError("Ingrese un número de cuenta válido.");
-            return;
-
-        }
-
-        if (!rut || !titular) {
-
-            mostrarError("Debe completar todos los campos.");
-            return;
-
-        }
-
-        if (!Number.isSafeInteger(saldo) || saldo < 0) {
-
-            mostrarError(
-                "El saldo inicial debe ser un número entero igual o mayor que cero."
+            mostrarTablaVacia(
+                tablaCuentas,
+                3,
+                "No hay cuentas registradas."
             );
 
             return;
 
         }
 
-        const datos = {
-            numero,
-            rut,
-            titular,
-            saldo
-        };
+        cuentasRegistradas.forEach(cuenta => {
 
-        try {
+            const fila = document.createElement("tr");
 
-            await solicitarAPI("/api/cuentas", {
+            fila.style.cursor = "pointer";
 
-                method: "POST",
+            fila.tabIndex = 0;
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+            fila.appendChild(
+                crearCelda(cuenta.numero)
+            );
 
-                body: JSON.stringify(datos)
+            fila.appendChild(
+                crearCelda(cuenta.titular)
+            );
+
+            fila.appendChild(
+                crearCelda(formatoMoneda(cuenta.saldo))
+            );
+
+
+            // Seleccionar una cuenta al pulsar la fila.
+
+            fila.addEventListener("click", () => {
+
+                seleccionarCuenta(cuenta, fila);
 
             });
 
-            // CERRAR MODAL
-            const elementoModal = document.getElementById(
-                "modalCrearCuenta"
-            );
 
-            const modal = bootstrap.Modal.getInstance(elementoModal);
+            // Permitir selección mediante teclado.
 
-            if (modal) {
-                modal.hide();
-            }
+            fila.addEventListener("keydown", evento => {
 
-            // LIMPIAR FORMULARIO
-            formCrearCuenta.reset();
+                if (evento.key === "Enter" || evento.key === " ") {
 
-            // ACTUALIZAR CUENTAS
-            await cargarCuentas();
+                    evento.preventDefault();
 
-            await mostrarExito(
-                "La cuenta corriente fue registrada correctamente."
-            );
-
-        } catch (error) {
-
-            mostrarError(error.message);
-
-        }
-
-    });
-
-
-
-    // EDITAR CUENTA CORRIENTE
-
-
-    btnEditarCuenta.addEventListener("click", async () => {
-
-        const cuenta = cuentasRegistradas.find(
-            item => item.numero === cuentaSeleccionada
-        );
-
-        if (!cuenta) {
-
-            mostrarError("Seleccione una cuenta para editar.");
-            return;
-
-        }
-
-        const resultado = await Swal.fire({
-
-            title: "Editar cuenta corriente",
-
-            html: `
-                <div class="text-start">
-
-                    <label class="form-label">
-                        Número de cuenta
-                    </label>
-
-                    <input
-                        type="text"
-                        id="editarNumero"
-                        class="form-control mb-3"
-                        disabled
-                    >
-
-                    <label class="form-label">
-                        RUT del titular
-                    </label>
-
-                    <input
-                        type="text"
-                        id="editarRut"
-                        class="form-control mb-3"
-                        maxlength="12"
-                    >
-
-                    <label class="form-label">
-                        Nombre del titular
-                    </label>
-
-                    <input
-                        type="text"
-                        id="editarTitular"
-                        class="form-control"
-                        maxlength="105"
-                    >
-
-                </div>
-            `,
-
-            didOpen: () => {
-
-                document.getElementById("editarNumero").value =
-                    cuenta.numero;
-
-                document.getElementById("editarRut").value =
-                    cuenta.rut;
-
-                document.getElementById("editarTitular").value =
-                    cuenta.titular;
-
-            },
-
-            showCancelButton: true,
-
-            confirmButtonText: "Guardar cambios",
-            cancelButtonText: "Cancelar",
-
-            confirmButtonColor: "#1260c4",
-
-            preConfirm: () => {
-
-                const rut = document.getElementById(
-                    "editarRut"
-                ).value.trim();
-
-                const titular = document.getElementById(
-                    "editarTitular"
-                ).value.trim();
-
-                if (!rut || !titular) {
-
-                    Swal.showValidationMessage(
-                        "Debe completar todos los campos."
-                    );
-
-                    return false;
+                    seleccionarCuenta(cuenta, fila);
 
                 }
 
-                return {
-                    rut,
-                    titular
-                };
+            });
 
-            }
+            tablaCuentas.appendChild(fila);
 
         });
 
-        if (!resultado.isConfirmed) {
-            return;
+    }
+
+
+    // ==========================================
+    // SELECCIONAR CUENTA CORRIENTE
+    // ==========================================
+
+    function seleccionarCuenta(cuenta, fila) {
+
+        tablaCuentas.querySelectorAll("tr").forEach(elemento => {
+
+            elemento.classList.remove("table-primary");
+
+        });
+
+        fila.classList.add("table-primary");
+
+        cuentaSeleccionada = cuenta;
+
+        actualizarBotonesCuenta();
+
+    }
+
+
+    // ==========================================
+    // HABILITAR BOTONES DE EDICIÓN Y ELIMINACIÓN
+    // ==========================================
+
+    function actualizarBotonesCuenta() {
+
+        if (btnEditarCuenta) {
+
+            btnEditarCuenta.disabled = !cuentaSeleccionada;
+
         }
 
-        try {
+        if (btnEliminarCuenta) {
 
-            await solicitarAPI(
-                `/api/cuentas/${cuenta.numero}`, {
-                    method: "PUT",
+            btnEliminarCuenta.disabled = !cuentaSeleccionada;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // CARGAR SELECTORES DE CUENTAS
+    // ==========================================
+
+    function llenarSelectorCuentas(selector) {
+
+        if (!selector) return;
+
+        const valorAnterior = selector.value;
+
+        selector.replaceChildren();
+
+        const opcionInicial = document.createElement("option");
+
+        opcionInicial.value = "";
+
+        opcionInicial.textContent = "Seleccione una cuenta";
+
+        selector.appendChild(opcionInicial);
+
+
+        // Agregar todas las cuentas registradas.
+
+        cuentasRegistradas.forEach(cuenta => {
+
+            const opcion = document.createElement("option");
+
+            opcion.value = cuenta.numero;
+
+            opcion.textContent = `${cuenta.numero} - ${cuenta.titular}`;
+
+            selector.appendChild(opcion);
+
+        });
+
+
+        // Conservar la selección anterior si todavía existe.
+
+        const existe = cuentasRegistradas.some(cuenta => {
+
+            return String(cuenta.numero) === valorAnterior;
+
+        });
+
+        if (existe) {
+
+            selector.value = valorAnterior;
+
+        }
+
+    }
+
+
+    function cargarSelectoresCuentas() {
+
+        // Selector para registrar abonos y cargos.
+
+        llenarSelectorCuentas(movNumeroCuenta);
+
+        // REQ03: selector para exportar movimientos filtrados.
+
+        llenarSelectorCuentas(reporteNumeroCuenta);
+
+    }
+
+
+    // ==========================================
+    // CREAR CUENTA CORRIENTE
+    // ==========================================
+
+    if (formCrearCuenta) {
+
+        formCrearCuenta.addEventListener("submit", async evento => {
+
+            evento.preventDefault();
+
+            const numero = Number(
+                document.getElementById("cuentaNumero").value
+            );
+
+            const rut = document.getElementById(
+                "cuentaRut"
+            ).value.trim();
+
+            const titular = document.getElementById(
+                "cuentaTitular"
+            ).value.trim();
+
+            const saldo = Number(
+                document.getElementById("cuentaSaldo").value
+            );
+
+
+            // Validar los datos ingresados.
+
+            if (!Number.isSafeInteger(numero) || numero <= 0) {
+
+                return mostrarAdvertencia(
+                    "Ingrese un número de cuenta válido."
+                );
+
+            }
+
+            if (!rut || !titular) {
+
+                return mostrarAdvertencia(
+                    "Complete todos los campos obligatorios."
+                );
+
+            }
+
+            if (!Number.isFinite(saldo) || saldo < 0) {
+
+                return mostrarAdvertencia(
+                    "Ingrese un saldo inicial válido."
+                );
+
+            }
+
+
+            try {
+
+                const respuesta = await solicitarAPI("/api/cuentas", {
+
+                    method: "POST",
 
                     headers: {
                         "Content-Type": "application/json"
                     },
 
-                    body: JSON.stringify(resultado.value)
+                    body: JSON.stringify({
+                        numero,
+                        rut,
+                        titular,
+                        saldo
+                    })
+
+                });
+
+
+                // Cerrar el modal de Bootstrap.
+
+                const modalElemento = document.getElementById(
+                    "modalCrearCuenta"
+                );
+
+                if (modalElemento) {
+
+                    const modal = bootstrap.Modal.getInstance(
+                        modalElemento
+                    );
+
+                    if (modal) {
+
+                        modal.hide();
+
+                    }
+
                 }
-            );
-
-            await cargarCuentas();
-
-            await mostrarExito(
-                "Los datos de la cuenta fueron actualizados correctamente."
-            );
-
-        } catch (error) {
-
-            mostrarError(error.message);
-
-        }
-
-    });
 
 
+                // Limpiar formulario y actualizar información.
 
-    // ELIMINAR CUENTA CORRIENTE
+                formCrearCuenta.reset();
 
+                await cargarCuentas();
 
-    btnEliminarCuenta.addEventListener("click", async () => {
+                mostrarExito(
+                    respuesta.mensaje || "Cuenta creada correctamente."
+                );
 
-        const cuenta = cuentasRegistradas.find(
-            item => item.numero === cuentaSeleccionada
-        );
+            } catch (error) {
 
-        if (!cuenta) {
-
-            mostrarError("Seleccione una cuenta para eliminar.");
-            return;
-
-        }
-
-        const confirmacion = await Swal.fire({
-
-            title: "¿Eliminar cuenta?",
-
-            html: `
-                <p>Está a punto de eliminar la cuenta:</p>
-                <strong id="numeroEliminar"></strong>
-                <p class="mt-2">
-                    Esta acción no se puede deshacer.
-                </p>
-            `,
-
-            didOpen: () => {
-
-                document.getElementById("numeroEliminar")
-                    .textContent = cuenta.numero;
-
-            },
-
-            icon: "warning",
-
-            showCancelButton: true,
-
-            confirmButtonText: "Sí, eliminar",
-            cancelButtonText: "Cancelar",
-
-            confirmButtonColor: "#dc3545",
-            cancelButtonColor: "#64748b"
-
-        });
-
-        if (!confirmacion.isConfirmed) {
-            return;
-        }
-
-        try {
-
-            await solicitarAPI(
-                `/api/cuentas/${cuenta.numero}`, {
-                    method: "DELETE"
-                }
-            );
-
-            cuentaSeleccionada = null;
-
-            await cargarCuentas();
-
-            await mostrarExito(
-                "La cuenta fue eliminada correctamente."
-            );
-
-        } catch (error) {
-
-            mostrarError(error.message);
-
-        }
-
-    });
-
-
-
-    // CONSULTAR MOVIMIENTOS
-
-
-    async function cargarMovimientos() {
-
-        try {
-
-            const movimientos = await solicitarAPI(
-                "/api/movimientos"
-            );
-
-            tablaMovimientos.innerHTML = "";
-
-            let sumaAbonos = 0;
-            let sumaCargos = 0;
-
-            if (movimientos.length === 0) {
-
-                tablaMovimientos.innerHTML = `
-                    <tr>
-                        <td colspan="4">
-                            <div class="empty-state">
-                                <i class="bi bi-clock-history"></i>
-                                <p>No existen movimientos registrados.</p>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                mostrarError(error.message);
 
             }
 
-            movimientos.forEach(movimiento => {
+        });
 
-                // CALCULAR ESTADÍSTICAS
-                if (movimiento.tipo === "Abono") {
+    }
 
-                    sumaAbonos += movimiento.monto;
 
-                } else if (movimiento.tipo === "Cargo") {
+    // ==========================================
+    // EDITAR CUENTA CORRIENTE
+    // ==========================================
 
-                    sumaCargos += movimiento.monto;
+    if (btnEditarCuenta) {
+
+        btnEditarCuenta.addEventListener("click", async () => {
+
+            if (!cuentaSeleccionada) {
+
+                return mostrarAdvertencia(
+                    "Seleccione una cuenta corriente."
+                );
+
+            }
+
+            const cuenta = cuentaSeleccionada;
+
+            const resultado = await Swal.fire({
+
+                title: "Editar cuenta corriente",
+
+                html: `
+                    <label for="editarRut" class="form-label">
+                        RUT del titular
+                    </label>
+
+                    <input
+                        id="editarRut"
+                        class="swal2-input"
+                        maxlength="12"
+                    >
+
+                    <label for="editarTitular" class="form-label mt-3">
+                        Nombre del titular
+                    </label>
+
+                    <input
+                        id="editarTitular"
+                        class="swal2-input"
+                        maxlength="105"
+                    >
+                `,
+
+                didOpen: () => {
+
+                    document.getElementById("editarRut").value =
+                        cuenta.rut;
+
+                    document.getElementById("editarTitular").value =
+                        cuenta.titular;
+
+                },
+
+                showCancelButton: true,
+
+                confirmButtonText: "Guardar cambios",
+
+                cancelButtonText: "Cancelar",
+
+                confirmButtonColor: "#0d6efd",
+
+                focusConfirm: false,
+
+                preConfirm: () => {
+
+                    const rut = document.getElementById(
+                        "editarRut"
+                    ).value.trim();
+
+                    const titular = document.getElementById(
+                        "editarTitular"
+                    ).value.trim();
+
+                    if (!rut || !titular) {
+
+                        Swal.showValidationMessage(
+                            "Debe completar todos los campos."
+                        );
+
+                        return false;
+
+                    }
+
+                    return {
+                        rut,
+                        titular
+                    };
 
                 }
 
-                const fila = document.createElement("tr");
+            });
 
-                const columnaId = document.createElement("td");
-                columnaId.textContent = movimiento.id;
 
-                const columnaNumero = document.createElement("td");
-                columnaNumero.textContent = movimiento.numero;
+            if (!resultado.isConfirmed) return;
 
-                const columnaTipo = document.createElement("td");
 
-                const etiqueta = document.createElement("span");
+            try {
 
-                etiqueta.className = movimiento.tipo === "Abono" ?
-                    "badge-abono" :
-                    "badge-cargo";
+                const respuesta = await solicitarAPI(
+                    `/api/cuentas/${cuenta.numero}`, {
+                        method: "PUT",
 
-                etiqueta.textContent = movimiento.tipo;
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
 
-                columnaTipo.appendChild(etiqueta);
-
-                const columnaMonto = document.createElement("td");
-
-                columnaMonto.textContent = formatoMoneda(
-                    movimiento.monto
+                        body: JSON.stringify(resultado.value)
+                    }
                 );
 
-                fila.appendChild(columnaId);
-                fila.appendChild(columnaNumero);
-                fila.appendChild(columnaTipo);
-                fila.appendChild(columnaMonto);
+                await cargarCuentas();
 
-                tablaMovimientos.appendChild(fila);
+                mostrarExito(
+                    respuesta.mensaje || "Cuenta actualizada."
+                );
+
+            } catch (error) {
+
+                mostrarError(error.message);
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // ELIMINAR CUENTA CORRIENTE
+    // ==========================================
+
+    if (btnEliminarCuenta) {
+
+        btnEliminarCuenta.addEventListener("click", async () => {
+
+            if (!cuentaSeleccionada) {
+
+                return mostrarAdvertencia(
+                    "Seleccione una cuenta corriente."
+                );
+
+            }
+
+            const cuenta = cuentaSeleccionada;
+
+            const resultado = await Swal.fire({
+
+                icon: "warning",
+
+                title: "¿Eliminar cuenta?",
+
+                text: `Se eliminará la cuenta ${cuenta.numero}.`,
+
+                showCancelButton: true,
+
+                confirmButtonText: "Sí, eliminar",
+
+                cancelButtonText: "Cancelar",
+
+                confirmButtonColor: "#dc3545"
 
             });
 
-            totalAbonos.textContent = formatoMoneda(sumaAbonos);
-            totalCargos.textContent = formatoMoneda(sumaCargos);
+            if (!resultado.isConfirmed) return;
+
+
+            try {
+
+                const respuesta = await solicitarAPI(
+                    `/api/cuentas/${cuenta.numero}`, {
+                        method: "DELETE"
+                    }
+                );
+
+                await cargarCuentas();
+
+                await cargarMovimientos();
+
+                mostrarExito(
+                    respuesta.mensaje || "Cuenta eliminada."
+                );
+
+            } catch (error) {
+
+                mostrarError(error.message);
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CARGAR MOVIMIENTOS
+    // ==========================================
+
+    async function cargarMovimientos() {
+
+        movimientosRegistrados = await solicitarAPI(
+            "/api/movimientos"
+        );
+
+        renderizarMovimientos();
+
+        actualizarEstadisticas();
+
+    }
+
+
+    // ==========================================
+    // MOSTRAR HISTORIAL DE MOVIMIENTOS
+    // ==========================================
+
+    function renderizarMovimientos() {
+
+        if (!tablaMovimientos) return;
+
+        tablaMovimientos.replaceChildren();
+
+        if (movimientosRegistrados.length === 0) {
+
+            mostrarTablaVacia(
+                tablaMovimientos,
+                5,
+                "No existen movimientos registrados."
+            );
+
+            return;
+
+        }
+
+
+        movimientosRegistrados.forEach(movimiento => {
+
+            const fila = document.createElement("tr");
+
+            const esAbono = movimiento.tipo === "Abono";
+
+            fila.appendChild(
+                crearCelda(movimiento.id)
+            );
+
+            fila.appendChild(
+                crearCelda(movimiento.numero)
+            );
+
+
+            // Mostrar distintivo según el tipo de movimiento.
+
+            const celdaTipo = document.createElement("td");
+
+            const distintivo = document.createElement("span");
+
+            distintivo.className = esAbono ?
+                "badge bg-success" :
+                "badge bg-danger";
+
+            distintivo.textContent = movimiento.tipo;
+
+            celdaTipo.appendChild(distintivo);
+
+            fila.appendChild(celdaTipo);
+
+
+            // Mostrar monto.
+
+            const celdaMonto = crearCelda(
+                formatoMoneda(movimiento.monto)
+            );
+
+            celdaMonto.className = esAbono ?
+                "text-success fw-semibold" :
+                "text-danger fw-semibold";
+
+            fila.appendChild(celdaMonto);
+
+
+            // REQ02: mostrar fecha del movimiento.
+
+            fila.appendChild(
+                crearCelda(formatoFecha(movimiento.fecha))
+            );
+
+            tablaMovimientos.appendChild(fila);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // REGISTRAR ABONOS Y CARGOS
+    // ==========================================
+
+    if (formMovimiento) {
+
+        formMovimiento.addEventListener("submit", async evento => {
+
+            evento.preventDefault();
+
+            const numero = Number(movNumeroCuenta.value);
+
+            const tipoSeleccionado = document.querySelector(
+                'input[name="tipo"]:checked'
+            );
+
+            const tipo = tipoSeleccionado?.value;
+
+            const monto = Number(
+                document.getElementById("movMonto").value
+            );
+
+
+            // Validar número de cuenta.
+
+            if (!Number.isSafeInteger(numero) || numero <= 0) {
+
+                return mostrarAdvertencia(
+                    "Seleccione una cuenta corriente."
+                );
+
+            }
+
+
+            // Validar tipo de movimiento.
+
+            if (!["abono", "cargo"].includes(tipo)) {
+
+                return mostrarAdvertencia(
+                    "Seleccione un tipo de movimiento."
+                );
+
+            }
+
+
+            // Validar monto.
+
+            if (!Number.isFinite(monto) || monto <= 0) {
+
+                return mostrarAdvertencia(
+                    "El monto debe ser mayor que cero."
+                );
+
+            }
+
+
+            // Confirmar la operación.
+
+            const resultado = await Swal.fire({
+
+                icon: "question",
+
+                title: "Confirmar movimiento",
+
+                text: `¿Desea registrar un ${tipo} de ${formatoMoneda(monto)} en la cuenta ${numero}?`,
+
+                showCancelButton: true,
+
+                confirmButtonText: "Confirmar",
+
+                cancelButtonText: "Cancelar",
+
+                confirmButtonColor: "#0d6efd"
+
+            });
+
+            if (!resultado.isConfirmed) return;
+
+
+            try {
+
+                const respuesta = await solicitarAPI(
+                    "/api/movimientos", {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            numero,
+                            tipo,
+                            monto
+                        })
+                    }
+                );
+
+
+                // Limpiar formulario.
+
+                formMovimiento.reset();
+
+
+                // Actualizar cuentas y movimientos.
+
+                await Promise.all([
+                    cargarCuentas(),
+                    cargarMovimientos()
+                ]);
+
+                mostrarExito(
+                    respuesta.mensaje || "Movimiento registrado."
+                );
+
+            } catch (error) {
+
+                mostrarError(error.message);
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // ACTUALIZAR TARJETAS DE ESTADÍSTICAS
+    // ==========================================
+
+    function actualizarEstadisticas() {
+
+        const abonos = movimientosRegistrados
+            .filter(movimiento => movimiento.tipo === "Abono")
+            .reduce((total, movimiento) => {
+
+                return total + Number(movimiento.monto);
+
+            }, 0);
+
+
+        const cargos = movimientosRegistrados
+            .filter(movimiento => movimiento.tipo === "Cargo")
+            .reduce((total, movimiento) => {
+
+                return total + Number(movimiento.monto);
+
+            }, 0);
+
+
+        if (totalCuentas) {
+
+            totalCuentas.textContent = cuentasRegistradas.length;
+
+        }
+
+        if (totalAbonos) {
+
+            totalAbonos.textContent = formatoMoneda(abonos);
+
+        }
+
+        if (totalCargos) {
+
+            totalCargos.textContent = formatoMoneda(cargos);
+
+        }
+
+    }
+
+
+    // ==========================================
+    // DESCARGAR ARCHIVOS DESDE FLASK
+    // ==========================================
+
+    async function descargarArchivo(url, nombreArchivo) {
+
+        const respuesta = await fetch(url);
+
+
+        // Verificar si Flask devolvió un error.
+
+        if (!respuesta.ok) {
+
+            let mensaje = "No se pudo generar el reporte.";
+
+            try {
+
+                const datos = await respuesta.json();
+
+                mensaje = datos.error || mensaje;
+
+            } catch {
+
+                // Mantener el mensaje general.
+
+            }
+
+            throw new Error(mensaje);
+
+        }
+
+
+        // Convertir la respuesta en un archivo descargable.
+
+        const archivo = await respuesta.blob();
+
+        const urlTemporal = URL.createObjectURL(archivo);
+
+        const enlace = document.createElement("a");
+
+        enlace.href = urlTemporal;
+
+        enlace.download = nombreArchivo;
+
+        document.body.appendChild(enlace);
+
+        enlace.click();
+
+        enlace.remove();
+
+
+        // Liberar la memoria utilizada.
+
+        setTimeout(() => {
+
+            URL.revokeObjectURL(urlTemporal);
+
+        }, 1000);
+
+    }
+
+
+    // ==========================================
+    // CONFIRMAR Y DESCARGAR REPORTES
+    // ==========================================
+
+    async function confirmarDescarga(
+        url,
+        nombreArchivo,
+        titulo,
+        mensaje
+    ) {
+
+        const resultado = await Swal.fire({
+
+            icon: "question",
+
+            title: titulo,
+
+            text: mensaje,
+
+            showCancelButton: true,
+
+            confirmButtonText: "Descargar",
+
+            cancelButtonText: "Cancelar",
+
+            confirmButtonColor: "#198754"
+
+        });
+
+        if (!resultado.isConfirmed) return;
+
+
+        try {
+
+            Swal.fire({
+
+                title: "Generando reporte",
+
+                text: "Espere un momento...",
+
+                allowOutsideClick: false,
+
+                allowEscapeKey: false,
+
+                didOpen: () => {
+
+                    Swal.showLoading();
+
+                }
+
+            });
+
+
+            await descargarArchivo(url, nombreArchivo);
+
+            mostrarExito(
+                "El reporte se generó correctamente."
+            );
 
         } catch (error) {
 
@@ -651,296 +1165,466 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    // ==========================================
+    // EXPORTAR CUENTAS CSV
+    // ==========================================
 
-    // REGISTRAR MOVIMIENTO
+    if (btnExportarCuentas) {
 
+        btnExportarCuentas.addEventListener("click", () => {
 
-    formMovimiento.addEventListener("submit", async (evento) => {
+            confirmarDescarga(
 
-        evento.preventDefault();
+                "/exportar/cuentas",
 
-        const numero = selectCuentas.value;
+                "reporte_cuentas.csv",
 
-        const tipoSeleccionado = document.querySelector(
-            'input[name="tipo"]:checked'
-        );
+                "Exportar cuentas",
 
-        const tipo = tipoSeleccionado?.value;
+                "Se generará un reporte de cuentas en formato CSV."
 
-        const monto = Number(
-            document.getElementById("movMonto").value
-        );
-
-        if (!numero) {
-
-            mostrarError("Debe seleccionar una cuenta.");
-            return;
-
-        }
-
-        if (!tipo || !["abono", "cargo"].includes(tipo)) {
-
-            mostrarError("Seleccione un tipo de movimiento válido.");
-            return;
-
-        }
-
-        if (!Number.isSafeInteger(monto) || monto <= 0) {
-
-            mostrarError(
-                "Ingrese un monto entero mayor que cero."
             );
 
-            return;
-
-        }
-
-        const confirmacion = await Swal.fire({
-
-            title: "Confirmar movimiento",
-
-            text: `¿Desea registrar un ${tipo} de ${formatoMoneda(monto)}?`,
-
-            icon: "question",
-
-            showCancelButton: true,
-
-            confirmButtonText: "Sí, registrar",
-            cancelButtonText: "Cancelar",
-
-            confirmButtonColor: "#1260c4"
-
         });
 
-        if (!confirmacion.isConfirmed) {
-            return;
-        }
+    }
 
-        try {
 
-            await solicitarAPI("/api/movimientos", {
+    // ==========================================
+    // EXPORTAR MOVIMIENTOS CSV
+    // ==========================================
 
-                method: "POST",
+    if (btnExportarMovimientos) {
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+        btnExportarMovimientos.addEventListener("click", () => {
 
-                body: JSON.stringify({
-                    numero,
-                    tipo,
-                    monto
-                })
+            confirmarDescarga(
 
-            });
+                "/exportar/movimientos",
 
-            formMovimiento.reset();
+                "reporte_movimientos.csv",
 
-            await Promise.all([
-                cargarCuentas(),
-                cargarMovimientos()
-            ]);
+                "Exportar movimientos",
 
-            await mostrarExito(
-                "El movimiento fue registrado correctamente."
+                "Se generará un reporte de movimientos en formato CSV."
+
             );
 
-        } catch (error) {
+        });
 
-            mostrarError(error.message);
-
-        }
-
-    });
+    }
 
 
+    // ==========================================
+    // EXPORTAR CUENTAS EXCEL
+    // ==========================================
 
-    // EXPORTAR REPORTES CSV
-    // EXPORTAR CUENTAS
+    if (btnExportarCuentasExcel) {
 
-    btnExportarCuentas.addEventListener("click", async () => {
+        btnExportarCuentasExcel.addEventListener("click", () => {
 
-        const confirmacion = await Swal.fire({
+            confirmarDescarga(
 
-            title: "Exportar cuentas",
+                "/exportar/cuentas/excel",
 
-            text: "¿Desea descargar el reporte de cuentas corrientes?",
+                "reporte_cuentas.xlsx",
 
-            icon: "question",
+                "Exportar cuentas Excel",
 
-            showCancelButton: true,
+                "Se descargarán las cuentas corrientes en formato Excel."
 
-            confirmButtonText: "Descargar CSV",
-            cancelButtonText: "Cancelar",
-
-            confirmButtonColor: "#1260c4"
+            );
 
         });
 
-        if (confirmacion.isConfirmed) {
-
-            window.location.href = "/exportar/cuentas";
-
-        }
-
-    });
+    }
 
 
-    // EXPORTAR MOVIMIENTOS
+    // ==========================================
+    // EXPORTAR TODOS LOS MOVIMIENTOS EXCEL
+    // ==========================================
 
-    btnExportarMovimientos.addEventListener("click", async () => {
+    if (btnExportarMovimientosExcel) {
 
-        const confirmacion = await Swal.fire({
+        btnExportarMovimientosExcel.addEventListener("click", () => {
 
-            title: "Exportar movimientos",
+            confirmarDescarga(
 
-            text: "¿Desea descargar el historial de movimientos?",
+                "/exportar/movimientos/excel",
 
-            icon: "question",
+                "reporte_movimientos.xlsx",
 
-            showCancelButton: true,
+                "Exportar movimientos Excel",
 
-            confirmButtonText: "Descargar CSV",
-            cancelButtonText: "Cancelar",
+                "Se descargarán todos los movimientos registrados."
 
-            confirmButtonColor: "#1260c4"
+            );
 
         });
 
-        if (confirmacion.isConfirmed) {
-
-            window.location.href = "/exportar/movimientos";
-
-        }
-
-    });
+    }
 
 
+    // ==========================================
+    // REQ03 - CONFIGURAR FECHAS PREDETERMINADAS
+    // ==========================================
 
-    // MENÚ LATERAL RESPONSIVE
+    function configurarFechasReporte() {
+
+        if (!reporteFechaDesde || !reporteFechaHasta) return;
+
+        const hoy = new Date();
+
+        const primerDiaMes = new Date(
+            hoy.getFullYear(),
+            hoy.getMonth(),
+            1
+        );
+
+
+        // Fecha inicial: primer día del mes actual.
+
+        reporteFechaDesde.value = obtenerFechaLocal(
+            primerDiaMes
+        );
+
+
+        // Fecha final: día actual.
+
+        reporteFechaHasta.value = obtenerFechaLocal(hoy);
+
+
+        // Evitar seleccionar fechas futuras.
+
+        reporteFechaDesde.max = obtenerFechaLocal(hoy);
+
+        reporteFechaHasta.max = obtenerFechaLocal(hoy);
+
+        reporteFechaHasta.min = reporteFechaDesde.value;
+
+    }
+
+
+    // ==========================================
+    // REQ03 - VALIDAR RANGO DE FECHAS
+    // ==========================================
+
+    if (reporteFechaDesde && reporteFechaHasta) {
+
+        reporteFechaDesde.addEventListener("change", () => {
+
+            reporteFechaHasta.min = reporteFechaDesde.value;
+
+            if (
+                reporteFechaHasta.value &&
+                reporteFechaDesde.value > reporteFechaHasta.value
+            ) {
+
+                reporteFechaHasta.value = reporteFechaDesde.value;
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // REQ03 - EXPORTAR MOVIMIENTOS FILTRADOS
+    // ==========================================
+
+    if (
+        formReporteMovimientos &&
+        reporteNumeroCuenta &&
+        reporteFechaDesde &&
+        reporteFechaHasta
+    ) {
+
+        formReporteMovimientos.addEventListener(
+            "submit",
+            async evento => {
+
+                evento.preventDefault();
+
+
+                // Obtener los tres parámetros del reporte.
+
+                const numero = reporteNumeroCuenta.value;
+
+                const fechaDesde = reporteFechaDesde.value;
+
+                const fechaHasta = reporteFechaHasta.value;
+
+
+                // Validar cuenta corriente.
+
+                if (!numero) {
+
+                    return mostrarAdvertencia(
+                        "Seleccione una cuenta corriente."
+                    );
+
+                }
+
+
+                // Validar fechas obligatorias.
+
+                if (!fechaDesde || !fechaHasta) {
+
+                    return mostrarAdvertencia(
+                        "Seleccione la fecha inicial y la fecha final."
+                    );
+
+                }
+
+
+                // Validar orden cronológico.
+
+                if (fechaDesde > fechaHasta) {
+
+                    return mostrarAdvertencia(
+                        "La fecha desde no puede ser mayor que la fecha hasta."
+                    );
+
+                }
+
+
+                // Validar fechas futuras.
+
+                const hoy = obtenerFechaLocal();
+
+                if (fechaDesde > hoy || fechaHasta > hoy) {
+
+                    return mostrarAdvertencia(
+                        "No puede seleccionar fechas futuras."
+                    );
+
+                }
+
+
+                // Construir los parámetros enviados a Flask.
+
+                const parametros = new URLSearchParams({
+
+                    numero: numero,
+
+                    fecha_desde: fechaDesde,
+
+                    fecha_hasta: fechaHasta
+
+                });
+
+
+                // Construir la ruta del reporte filtrado.
+
+                const url =
+                    `/exportar/movimientos/filtrado?${parametros.toString()}`;
+
+
+                // Construir nombre del archivo Excel.
+
+                const nombreArchivo =
+                    `movimientos_cuenta_${numero}_${fechaDesde}_${fechaHasta}.xlsx`;
+
+
+                // Deshabilitar temporalmente el botón.
+
+                if (btnExportarMovimientosFiltrados) {
+
+                    btnExportarMovimientosFiltrados.disabled = true;
+
+                }
+
+
+                try {
+
+                    await confirmarDescarga(
+
+                        url,
+
+                        nombreArchivo,
+
+                        "Exportar movimientos filtrados",
+
+                        `Cuenta: ${numero}. Desde ${formatoFecha(fechaDesde)} hasta ${formatoFecha(fechaHasta)}.`
+
+                    );
+
+                } finally {
+
+                    if (btnExportarMovimientosFiltrados) {
+
+                        btnExportarMovimientosFiltrados.disabled = false;
+
+                    }
+
+                }
+
+            }
+        );
+
+    }
+
+
+    // ==========================================
+    // REQ04 - EXPORTAR CUENTAS EN ARCHIVO BINARIO
+    // ==========================================
+
+    if (btnExportarCuentasBinario) {
+
+        btnExportarCuentasBinario.addEventListener("click", () => {
+
+            confirmarDescarga(
+
+                "/exportar/cuentas/binario",
+
+                "reporte_cuentas.dat",
+
+                "Exportar reporte binario",
+
+                "Se descargarán todas las cuentas corrientes sin incluir el campo Clave."
+
+            );
+
+        });
+
+    }
+
+
+    // ==========================================
+    // MENÚ LATERAL
+    // ==========================================
+
+    const btnMenu = document.getElementById("btnMenu");
+
+    const sidebar = document.getElementById("sidebar");
 
     if (btnMenu && sidebar) {
 
         btnMenu.addEventListener("click", () => {
 
-            const abierto = sidebar.classList.toggle("show");
-
-            btnMenu.setAttribute(
-                "aria-expanded",
-                String(abierto)
-            );
+            sidebar.classList.toggle("active");
 
         });
-
-        // Cerrar menú en dispositivos móviles
-        sidebar.querySelectorAll(".sidebar-nav .nav-item")
-            .forEach(enlace => {
-
-                enlace.addEventListener("click", () => {
-
-                    if (window.innerWidth <= 991) {
-
-                        sidebar.classList.remove("show");
-
-                        btnMenu.setAttribute(
-                            "aria-expanded",
-                            "false"
-                        );
-
-                    }
-
-                });
-
-            });
 
     }
 
 
+    // ==========================================
+    // BOTÓN DE AYUDA
+    // ==========================================
 
-    // AYUDA DEL SISTEMA
+    const btnAyuda = document.getElementById("btnAyuda");
 
+    if (btnAyuda) {
 
-    document.getElementById("btnAyuda")
-        .addEventListener("click", (evento) => {
-
-            evento.preventDefault();
+        btnAyuda.addEventListener("click", () => {
 
             Swal.fire({
 
                 icon: "info",
 
-                title: "Ayuda del sistema",
+                title: "Sistema de Cuentas Corrientes",
 
-                html: `
-                    <p>Bienvenido al Sistema de Cuentas Corrientes.</p>
+                text: "Administre cuentas, registre abonos y cargos, y genere reportes CSV, Excel y binarios.",
 
-                    <p>Desde esta aplicación puede:</p>
-
-                    <ul class="text-start">
-                        <li>Crear cuentas corrientes.</li>
-                        <li>Consultar los saldos.</li>
-                        <li>Editar los datos del titular.</li>
-                        <li>Eliminar cuentas sin movimientos.</li>
-                        <li>Registrar abonos y cargos.</li>
-                        <li>Consultar movimientos.</li>
-                        <li>Exportar reportes CSV.</li>
-                    </ul>
-                `,
-
-                confirmButtonColor: "#1260c4"
+                confirmButtonText: "Entendido"
 
             });
 
         });
 
+    }
 
-    // SALIR DEL SISTEMA
 
-    document.getElementById("btnSalir")
-        .addEventListener("click", (evento) => {
+    // ==========================================
+    // BOTÓN SALIR
+    // ==========================================
+
+    const btnSalir = document.getElementById("btnSalir");
+
+    if (btnSalir) {
+
+        btnSalir.addEventListener("click", async evento => {
 
             evento.preventDefault();
 
-            Swal.fire({
-
-                title: "Salir del sistema",
-
-                text: "¿Desea salir de la aplicación?",
+            const resultado = await Swal.fire({
 
                 icon: "question",
 
+                title: "¿Desea salir?",
+
+                text: "Regresará a la página principal.",
+
                 showCancelButton: true,
 
-                confirmButtonText: "Salir",
-                cancelButtonText: "Cancelar",
+                confirmButtonText: "Aceptar",
 
-                confirmButtonColor: "#1260c4"
-
-            }).then(resultado => {
-
-                if (resultado.isConfirmed) {
-
-                    window.location.href = "/";
-
-                }
+                cancelButtonText: "Cancelar"
 
             });
 
+            if (resultado.isConfirmed) {
+
+                window.location.href = "/";
+
+            }
+
         });
 
+    }
 
 
-    // INICIALIZAR SISTEMA
-
+    // ==========================================
+    // INICIAR SISTEMA
+    // ==========================================
 
     async function iniciarSistema() {
 
-        await Promise.all([
-            cargarCuentas(),
-            cargarMovimientos()
-        ]);
+        try {
+
+            // Configurar fechas del reporte filtrado.
+
+            configurarFechasReporte();
+
+
+            // Cargar información desde Flask.
+
+            await Promise.all([
+
+                cargarCuentas(),
+
+                cargarMovimientos()
+
+            ]);
+
+            console.log(
+                "Sistema de Cuentas Corrientes iniciado correctamente."
+            );
+
+            console.log(
+                "REQ03: Reportes filtrados habilitados."
+            );
+
+            console.log(
+                "REQ04: Reportes binarios habilitados."
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            mostrarError(
+                "No se pudo cargar la información del sistema."
+            );
+
+        }
 
     }
+
+
+    // Ejecutar inicialización.
 
     iniciarSistema();
 

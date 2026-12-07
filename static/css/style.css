@@ -811,3 +811,205 @@ button {
         animation-duration: 0.01ms !important;
     }
 }
+/* ==========================================
+   REQ03 - REPORTE DE MOVIMIENTOS FILTRADOS
+========================================== */
+
+#formReporteMovimientos {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 15px;
+    transition: box-shadow 0.3s ease;
+}
+
+#formReporteMovimientos:hover {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+
+/* ==========================================
+   ETIQUETAS DEL FORMULARIO
+========================================== */
+
+#formReporteMovimientos .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+#formReporteMovimientos .form-label i {
+    color: #198754;
+    margin-right: 5px;
+}
+
+
+/* ==========================================
+   SELECTOR DE CUENTA Y CAMPOS DE FECHA
+========================================== */
+
+#reporteNumeroCuenta,
+#reporteFechaDesde,
+#reporteFechaHasta {
+    width: 100%;
+    min-height: 45px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    padding: 10px 12px;
+    transition: all 0.2s ease;
+}
+
+#reporteNumeroCuenta {
+    padding-right: 36px;
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   EFECTO AL SELECCIONAR UN CAMPO
+========================================== */
+
+#reporteNumeroCuenta:focus,
+#reporteFechaDesde:focus,
+#reporteFechaHasta:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.12);
+    outline: none;
+}
+
+
+/* ==========================================
+   MENSAJE INFORMATIVO
+========================================== */
+
+#formReporteMovimientos .alert {
+    background-color: #edf6ff;
+    border: 1px solid #cfe2ff !important;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 12px;
+    margin-bottom: 18px;
+}
+
+#formReporteMovimientos .alert i {
+    margin-right: 5px;
+}
+
+
+/* ==========================================
+   BOTÓN EXPORTAR MOVIMIENTOS FILTRADOS
+========================================== */
+
+#btnExportarMovimientosFiltrados {
+    background: linear-gradient(135deg, #198754, #146c43);
+    border: none;
+    border-radius: 8px;
+    min-height: 46px;
+    padding: 12px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+#btnExportarMovimientosFiltrados i {
+    font-size: 17px;
+    margin-right: 6px;
+}
+
+#btnExportarMovimientosFiltrados:hover:not(:disabled) {
+    background: linear-gradient(135deg, #157347, #0f5132);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25);
+}
+
+#btnExportarMovimientosFiltrados:active {
+    transform: translateY(0);
+}
+
+#btnExportarMovimientosFiltrados:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD MEDIANTE TECLADO
+========================================== */
+
+#btnExportarMovimientosFiltrados:focus-visible {
+    outline: 3px solid #198754;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   DISEÑO RESPONSIVE - TABLETS
+========================================== */
+
+@media (max-width: 768px) {
+
+    #formReporteMovimientos {
+        padding: 16px;
+    }
+
+    #btnExportarMovimientosFiltrados {
+        width: 100%;
+    }
+
+}
+
+
+/* ==========================================
+   DISEÑO RESPONSIVE - CELULARES
+========================================== */
+
+@media (max-width: 576px) {
+
+    #formReporteMovimientos {
+        padding: 14px;
+        border-radius: 10px;
+    }
+
+    #reporteNumeroCuenta,
+    #reporteFechaDesde,
+    #reporteFechaHasta {
+        font-size: 16px;
+        min-height: 48px;
+    }
+
+    #btnExportarMovimientosFiltrados {
+        font-size: 13px;
+        min-height: 48px;
+    }
+
+}
+
+
+/* ==========================================
+   ACCESIBILIDAD - MOVIMIENTO REDUCIDO
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #formReporteMovimientos,
+    #reporteNumeroCuenta,
+    #reporteFechaDesde,
+    #reporteFechaHasta,
+    #btnExportarMovimientosFiltrados {
+        transition: none;
+        transform: none;
+    }
+
+    #btnExportarMovimientosFiltrados:hover:not(:disabled) {
+        transform: none;
+    }
+
+}

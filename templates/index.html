@@ -4,8 +4,8 @@
 Inicio | Sistema de Cuentas Corrientes
 {% endblock %}
 
-
 {% block content %}
+
 
 <!-- ==========================================
      TARJETAS DE ESTADÍSTICAS
@@ -13,7 +13,8 @@ Inicio | Sistema de Cuentas Corrientes
 
 <section class="row g-3 mb-4">
 
-    <!-- CUENTAS REGISTRADAS -->
+    <!-- TOTAL DE CUENTAS -->
+
     <div class="col-12 col-md-4">
 
         <div class="stat-card stat-blue">
@@ -32,7 +33,8 @@ Inicio | Sistema de Cuentas Corrientes
     </div>
 
 
-    <!-- TOTAL ABONOS -->
+    <!-- TOTAL DE ABONOS -->
+
     <div class="col-12 col-md-4">
 
         <div class="stat-card stat-green">
@@ -51,7 +53,8 @@ Inicio | Sistema de Cuentas Corrientes
     </div>
 
 
-    <!-- TOTAL CARGOS -->
+    <!-- TOTAL DE CARGOS -->
+
     <div class="col-12 col-md-4">
 
         <div class="stat-card stat-red">
@@ -73,46 +76,58 @@ Inicio | Sistema de Cuentas Corrientes
 
 
 <!-- ==========================================
-     CUENTAS Y REGISTRO DE MOVIMIENTOS
+     GESTIÓN DE CUENTAS CORRIENTES
 ========================================== -->
 
 <section class="row g-3 mb-4">
 
-    <!-- LISTADO DE CUENTAS -->
     <div class="col-12 col-xl-6" id="cuentas">
 
         <div class="card h-100">
 
             <div class="card-header">
+
                 <i class="bi bi-list-ul"></i>
                 Cuentas Corrientes
+
             </div>
 
             <div class="card-body">
+
+                <!-- TABLA DE CUENTAS -->
 
                 <div class="table-responsive">
 
                     <table class="table table-bordered table-hover">
 
                         <thead>
+
                             <tr>
                                 <th>N.º Cuenta</th>
                                 <th>Titular</th>
                                 <th>Saldo</th>
                             </tr>
+
                         </thead>
+
+                        <!-- JavaScript carga las cuentas desde SQLite -->
 
                         <tbody id="tablaCuentas">
 
                             <tr>
+
                                 <td colspan="3">
 
                                     <div class="empty-state">
+
                                         <i class="bi bi-inbox"></i>
+
                                         <p>No hay cuentas registradas.</p>
+
                                     </div>
 
                                 </td>
+
                             </tr>
 
                         </tbody>
@@ -122,8 +137,11 @@ Inicio | Sistema de Cuentas Corrientes
                 </div>
 
 
-                <!-- BOTONES -->
+                <!-- BOTONES DE GESTIÓN -->
+
                 <div class="d-flex flex-wrap gap-3 mt-4">
+
+                    <!-- CREAR CUENTA -->
 
                     <button
                         type="button"
@@ -131,9 +149,14 @@ Inicio | Sistema de Cuentas Corrientes
                         data-bs-toggle="modal"
                         data-bs-target="#modalCrearCuenta"
                     >
+
                         <i class="bi bi-plus-lg"></i>
                         Crear cuenta
+
                     </button>
+
+
+                    <!-- EDITAR CUENTA -->
 
                     <button
                         type="button"
@@ -141,9 +164,14 @@ Inicio | Sistema de Cuentas Corrientes
                         id="btnEditarCuenta"
                         disabled
                     >
+
                         <i class="bi bi-pencil-square"></i>
                         Editar
+
                     </button>
+
+
+                    <!-- ELIMINAR CUENTA -->
 
                     <button
                         type="button"
@@ -151,8 +179,10 @@ Inicio | Sistema de Cuentas Corrientes
                         id="btnEliminarCuenta"
                         disabled
                     >
+
                         <i class="bi bi-trash"></i>
                         Eliminar
+
                     </button>
 
                 </div>
@@ -164,14 +194,19 @@ Inicio | Sistema de Cuentas Corrientes
     </div>
 
 
-    <!-- REGISTRAR MOVIMIENTO -->
+    <!-- ==========================================
+         REGISTRO DE MOVIMIENTOS
+    ========================================== -->
+
     <div class="col-12 col-xl-6" id="movimientos">
 
         <div class="card h-100">
 
             <div class="card-header">
+
                 <i class="bi bi-arrow-left-right"></i>
                 Registrar Movimiento
+
             </div>
 
             <div class="card-body">
@@ -179,6 +214,7 @@ Inicio | Sistema de Cuentas Corrientes
                 <form id="formMovimiento">
 
                     <!-- SELECCIONAR CUENTA -->
+
                     <div class="mb-3">
 
                         <label
@@ -205,13 +241,16 @@ Inicio | Sistema de Cuentas Corrientes
 
 
                     <!-- TIPO DE MOVIMIENTO -->
-                    <div class="mb-3">
 
-                        <label class="form-label d-block">
+                    <fieldset class="mb-3">
+
+                        <legend class="form-label fs-6">
                             Tipo de movimiento
-                        </label>
+                        </legend>
 
                         <div class="d-flex flex-wrap gap-4">
+
+                            <!-- ABONO -->
 
                             <div class="form-check">
 
@@ -234,6 +273,8 @@ Inicio | Sistema de Cuentas Corrientes
                             </div>
 
 
+                            <!-- CARGO -->
+
                             <div class="form-check">
 
                                 <input
@@ -255,10 +296,11 @@ Inicio | Sistema de Cuentas Corrientes
 
                         </div>
 
-                    </div>
+                    </fieldset>
 
 
-                    <!-- MONTO -->
+                    <!-- MONTO DEL MOVIMIENTO -->
+
                     <div class="mb-3">
 
                         <label
@@ -290,7 +332,8 @@ Inicio | Sistema de Cuentas Corrientes
                     </div>
 
 
-                    <!-- DESCRIPCIÓN -->
+                    <!-- DESCRIPCIÓN DEL MOVIMIENTO -->
+
                     <div class="mb-4">
 
                         <label
@@ -315,7 +358,8 @@ Inicio | Sistema de Cuentas Corrientes
                     </div>
 
 
-                    <!-- GUARDAR MOVIMIENTO -->
+                    <!-- REGISTRAR MOVIMIENTO -->
+
                     <div class="d-grid">
 
                         <button
@@ -323,8 +367,10 @@ Inicio | Sistema de Cuentas Corrientes
                             class="btn btn-primary"
                             id="btnRegistrarMovimiento"
                         >
+
                             <i class="bi bi-floppy"></i>
                             Registrar movimiento
+
                         </button>
 
                     </div>
@@ -341,19 +387,22 @@ Inicio | Sistema de Cuentas Corrientes
 
 
 <!-- ==========================================
-    HISTORIAL Y REPORTES
+     HISTORIAL DE MOVIMIENTOS Y REPORTES
 ========================================== -->
 
 <section class="row g-3 mb-4">
 
-    <!-- ÚLTIMOS MOVIMIENTOS -->
+    <!-- HISTORIAL DE MOVIMIENTOS -->
+
     <div class="col-12 col-xl-7">
 
         <div class="card h-100">
 
             <div class="card-header">
+
                 <i class="bi bi-clock-history"></i>
                 Últimos Movimientos
+
             </div>
 
             <div class="card-body">
@@ -365,23 +414,36 @@ Inicio | Sistema de Cuentas Corrientes
                         <thead>
 
                             <tr>
+
                                 <th>ID</th>
                                 <th>N.º Cuenta</th>
                                 <th>Tipo</th>
                                 <th>Monto</th>
+
+                                <!-- REQ02 - Fecha del movimiento -->
+
+                                <th>Fecha</th>
+
                             </tr>
 
                         </thead>
+
+                        <!-- JavaScript carga los movimientos -->
 
                         <tbody id="tablaMovimientos">
 
                             <tr>
 
-                                <td colspan="4">
+                                <td colspan="5">
 
                                     <div class="empty-state">
+
                                         <i class="bi bi-clock-history"></i>
-                                        <p>No existen movimientos registrados.</p>
+
+                                        <p>
+                                            No existen movimientos registrados.
+                                        </p>
+
                                     </div>
 
                                 </td>
@@ -401,44 +463,231 @@ Inicio | Sistema de Cuentas Corrientes
     </div>
 
 
-    <!-- REPORTES -->
+    <!-- ==========================================
+         PANEL GENERAL DE REPORTES
+    ========================================== -->
+
     <div class="col-12 col-xl-5" id="reportes">
 
         <div class="card h-100">
 
             <div class="card-header">
+
                 <i class="bi bi-bar-chart-line"></i>
                 Reportes
+
             </div>
+                <h6 class="fw-bold mb-3">
 
-            <div class="card-body">
+                    <i class="bi bi-file-earmark-excel text-success"></i>
+                    Reportes Excel
 
-                <p class="text-secondary mb-4">
-                    Exporta la información de las cuentas y
-                    movimientos a archivos CSV.
-                </p>
+                </h6>
 
-                <div class="report-buttons">
+                <div class="d-grid gap-2">
+
+                    <!-- EXPORTAR CUENTAS EXCEL -->
 
                     <button
                         type="button"
-                        class="btn"
-                        id="btnExportarCuentas"
+                        class="btn btn-success"
+                        id="btnExportarCuentasExcel"
                     >
-                        <i class="bi bi-file-earmark-spreadsheet"></i>
-                        Exportar cuentas (CSV)
+
+                        <i class="bi bi-file-earmark-excel"></i>
+                        Exportar cuentas (Excel)
+
                     </button>
 
+
+                    <!-- EXPORTAR TODOS LOS MOVIMIENTOS -->
+
                     <button
                         type="button"
-                        class="btn"
-                        id="btnExportarMovimientos"
+                        class="btn btn-success"
+                        id="btnExportarMovimientosExcel"
                     >
-                        <i class="bi bi-file-earmark-spreadsheet"></i>
-                        Exportar movimientos (CSV)
+
+                        <i class="bi bi-file-earmark-excel"></i>
+                        Exportar todos los movimientos (Excel)
+
                     </button>
 
                 </div>
+
+
+                <hr class="my-4">
+
+
+                <!-- ==========================================
+                     REQ03 - REPORTE FILTRADO DE MOVIMIENTOS
+                ========================================== -->
+
+                <h6 class="fw-bold mb-3">
+
+                    <i class="bi bi-funnel-fill text-success"></i>
+                    Reporte de movimientos filtrados
+
+                </h6>
+
+                <p class="text-secondary small">
+
+                    Seleccione una cuenta corriente y un rango
+                    de fechas para generar un reporte personalizado.
+
+                </p>
+
+
+                <!-- FORMULARIO DE FILTROS REQ03 -->
+
+                <form id="formReporteMovimientos">
+
+                    <!-- FILTRO POR NÚMERO DE CUENTA -->
+
+                    <div class="mb-3">
+
+                        <label
+                            for="reporteNumeroCuenta"
+                            class="form-label fw-semibold"
+                        >
+
+                            <i class="bi bi-person-vcard"></i>
+                            Número de cuenta
+
+                        </label>
+
+                        <!-- JavaScript cargará las cuentas
+                             registradas en la base de datos -->
+
+                        <select
+                            class="form-select"
+                            id="reporteNumeroCuenta"
+                            name="numero"
+                            required
+                        >
+
+                            <option value="">
+                                Seleccione una cuenta
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- FILTROS POR RANGO DE FECHAS -->
+
+                    <div class="row g-3 mb-3">
+
+                        <!-- FECHA DESDE -->
+
+                        <div class="col-12 col-sm-6">
+
+                            <label
+                                for="reporteFechaDesde"
+                                class="form-label fw-semibold"
+                            >
+
+                                <i class="bi bi-calendar-event"></i>
+                                Fecha desde
+
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="reporteFechaDesde"
+                                name="fecha_desde"
+                                required
+                            >
+
+                        </div>
+
+
+                        <!-- FECHA HASTA -->
+
+                        <div class="col-12 col-sm-6">
+
+                            <label
+                                for="reporteFechaHasta"
+                                class="form-label fw-semibold"
+                            >
+
+                                <i class="bi bi-calendar-check"></i>
+                                Fecha hasta
+
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="reporteFechaHasta"
+                                name="fecha_hasta"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    
+
+
+                    <!-- BOTÓN GENERAR REPORTE FILTRADO -->
+
+                    <div class="d-grid">
+
+                        <button
+                            type="submit"
+                            class="btn btn-success"
+                            id="btnExportarMovimientosFiltrados"
+                        >
+
+                            <i class="bi bi-file-earmark-excel"></i>
+                            Exportar movimientos filtrados
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <hr class="my-4">
+
+
+                <!-- ==========================================
+                     REQ04 - REPORTE BINARIO
+                ========================================== -->
+
+                <h6 class="fw-bold mb-3">
+
+                    <i class="bi bi-file-earmark-binary"></i>
+                    Reportes Binarios
+
+                </h6>
+
+            
+
+                <div class="d-grid gap-2">
+
+                    <!-- BOTÓN EXPORTAR CUENTAS BINARIO -->
+
+                    <button
+                        type="button"
+                        class="btn btn-dark"
+                        id="btnExportarCuentasBinario"
+                    >
+
+                        <i class="bi bi-file-earmark-binary"></i>
+                        Exportar cuentas (Binario)
+
+                    </button>
+
+                </div>
+
+                
 
             </div>
 
@@ -449,6 +698,9 @@ Inicio | Sistema de Cuentas Corrientes
 </section>
 
 
+<!-- ==========================================
+     MODAL CREAR CUENTA CORRIENTE
+========================================== -->
 
 <div
     class="modal fade"
@@ -462,15 +714,18 @@ Inicio | Sistema de Cuentas Corrientes
 
         <div class="modal-content">
 
-            <!-- ENCABEZADO -->
+            <!-- ENCABEZADO DEL MODAL -->
+
             <div class="modal-header">
 
                 <h5
                     class="modal-title"
                     id="tituloModalCuenta"
                 >
+
                     <i class="bi bi-person-plus"></i>
                     Crear cuenta corriente
+
                 </h5>
 
                 <button
@@ -483,12 +738,14 @@ Inicio | Sistema de Cuentas Corrientes
             </div>
 
 
-            <!-- FORMULARIO -->
+            <!-- FORMULARIO CREAR CUENTA -->
+
             <form id="formCrearCuenta">
 
                 <div class="modal-body">
 
-                    <!-- NÚMERO -->
+                    <!-- NÚMERO DE CUENTA -->
+
                     <div class="mb-3">
 
                         <label
@@ -512,7 +769,8 @@ Inicio | Sistema de Cuentas Corrientes
                     </div>
 
 
-                    <!-- RUT -->
+                    <!-- RUT DEL TITULAR -->
+
                     <div class="mb-3">
 
                         <label
@@ -535,7 +793,8 @@ Inicio | Sistema de Cuentas Corrientes
                     </div>
 
 
-                    <!-- NOMBRE -->
+                    <!-- NOMBRE DEL TITULAR -->
+
                     <div class="mb-3">
 
                         <label
@@ -559,6 +818,7 @@ Inicio | Sistema de Cuentas Corrientes
 
 
                     <!-- SALDO INICIAL -->
+
                     <div class="mb-3">
 
                         <label
@@ -592,7 +852,8 @@ Inicio | Sistema de Cuentas Corrientes
                 </div>
 
 
-                <!-- BOTONES -->
+                <!-- BOTONES DEL MODAL -->
+
                 <div class="modal-footer">
 
                     <button
@@ -608,8 +869,10 @@ Inicio | Sistema de Cuentas Corrientes
                         class="btn btn-success"
                         id="btnGuardarCuenta"
                     >
+
                         <i class="bi bi-floppy"></i>
                         Guardar cuenta
+
                     </button>
 
                 </div>
