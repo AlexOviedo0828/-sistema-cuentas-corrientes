@@ -13,7 +13,6 @@ from flask import (
 from database import (
     conectar_bd,
     crear_tablas,
-    exportar_csv,
     exportar_excel,
     ExportarMovimientos,
     ReporteCuentas
@@ -104,11 +103,8 @@ def listar_cuentas():
             cuentas.append({
 
                 "numero": int(registro[0]),
-
                 "rut": registro[1],
-
                 "titular": registro[2],
-
                 "saldo": registro[3]
 
             })
@@ -396,8 +392,8 @@ def listar_movimientos():
 
             cursor = conexion.cursor()
 
-            # Consultar todos los movimientos incluyendo
-            # el nuevo campo Fecha.
+            # Consultar los movimientos incluyendo
+            # el campo Fecha.
 
             cursor.execute("""
                 SELECT
@@ -548,76 +544,6 @@ def registrar_movimiento():
 
 
 # ==========================================
-# EXPORTAR CUENTAS EN FORMATO CSV
-# ==========================================
-
-@app.route("/exportar/cuentas", methods=["GET"])
-def descargar_cuentas_csv():
-
-    try:
-
-        archivo = exportar_csv("CtaCte")
-
-        return send_file(
-
-            archivo,
-
-            as_attachment=True,
-
-            download_name="reporte_cuentas.csv",
-
-            mimetype="text/csv"
-
-        )
-
-    except Exception:
-
-        app.logger.exception(
-            "Error al exportar cuentas CSV."
-        )
-
-        return respuesta_error(
-            "No se pudo generar el reporte CSV.",
-            500
-        )
-
-
-# ==========================================
-# EXPORTAR MOVIMIENTOS EN FORMATO CSV
-# ==========================================
-
-@app.route("/exportar/movimientos", methods=["GET"])
-def descargar_movimientos_csv():
-
-    try:
-
-        archivo = exportar_csv("Movimientos")
-
-        return send_file(
-
-            archivo,
-
-            as_attachment=True,
-
-            download_name="reporte_movimientos.csv",
-
-            mimetype="text/csv"
-
-        )
-
-    except Exception:
-
-        app.logger.exception(
-            "Error al exportar movimientos CSV."
-        )
-
-        return respuesta_error(
-            "No se pudo generar el reporte CSV.",
-            500
-        )
-
-
-# ==========================================
 # EXPORTAR CUENTAS EN FORMATO EXCEL
 # ==========================================
 
@@ -710,9 +636,7 @@ def descargar_movimientos_filtrados():
 
     try:
 
-        # ==========================================
         # RECIBIR PARÁMETROS DESDE JAVASCRIPT
-        # ==========================================
 
         numero_cuenta = request.args.get("numero")
 
@@ -721,9 +645,7 @@ def descargar_movimientos_filtrados():
         fecha_hasta = request.args.get("fecha_hasta")
 
 
-        # ==========================================
         # VALIDAR CAMPOS OBLIGATORIOS
-        # ==========================================
 
         if not numero_cuenta:
 
@@ -744,9 +666,7 @@ def descargar_movimientos_filtrados():
             )
 
 
-        # ==========================================
         # EJECUTAR MÉTODO DEL REQ03
-        # ==========================================
 
         archivo = ExportarMovimientos(
 
@@ -759,9 +679,7 @@ def descargar_movimientos_filtrados():
         )
 
 
-        # ==========================================
         # GENERAR NOMBRE DEL ARCHIVO
-        # ==========================================
 
         nombre_archivo = (
             f"movimientos_cuenta_{int(numero_cuenta)}_"
@@ -770,9 +688,7 @@ def descargar_movimientos_filtrados():
         )
 
 
-        # ==========================================
         # ENVIAR ARCHIVO EXCEL AL NAVEGADOR
-        # ==========================================
 
         return send_file(
 
@@ -873,8 +789,6 @@ if __name__ == "__main__":
     print("Servidor: http://127.0.0.1:5001")
 
     print("Base de datos: SQLite")
-
-    print("Reportes CSV: disponibles")
 
     print("Reportes Excel: disponibles")
 
